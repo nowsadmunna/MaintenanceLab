@@ -31,7 +31,7 @@ public class PaintCanvas extends JPanel {
         
         Rectangle clipBounds = g.getClipBounds();
         g.setColor(Color.white);
-        g.fillRect((int)clipBounds.getX(), (int)clipBounds.getY(),
+        g.fillRect((int)clipBounds.getX(), (int)clipBounds.getX(), 
                     (int)clipBounds.getWidth(), (int)clipBounds.getHeight());
         
         Iterator paintObjectIterator = paintObjects.iterator();
@@ -72,37 +72,26 @@ public class PaintCanvas extends JPanel {
     }
     
     public void addPaintObject(PaintObject newObject) {
+        
         history.addElement(new Vector(paintObjects));
         paintObjects.addElement(newObject);
         repaint();
-        revalidate();
+        
     }
     
     public void clear() {
+        
         history.addElement(new Vector(paintObjects));
         paintObjects.removeAllElements();
         repaint();
-        revalidate();
+
     }
 
-    public void undo() {
-        if (history.isEmpty()) return;
-        paintObjects = (Vector) history.get(history.size() - 1);
-        history.remove(history.size() - 1);
-        repaint();
-        revalidate();
-    }
-
-    @Override
-    public Dimension getPreferredSize() {
-        int maxX = super.getPreferredSize().width;
-        int maxY = super.getPreferredSize().height;
-        for (Object obj : paintObjects) {
-            Rectangle bb = ((PaintObject) obj).getBoundingBox();
-            maxX = Math.max(maxX, (int)(bb.getX() + bb.getWidth())  + 20);
-            maxY = Math.max(maxY, (int)(bb.getY() + bb.getHeight()) + 20);
-        }
-        return new Dimension(maxX, maxY);
+    public void undo() { 
+        
+        paintObjects = (Vector)history.lastElement();
+        history.removeElement(history.lastElement());
+        
     }
 
 

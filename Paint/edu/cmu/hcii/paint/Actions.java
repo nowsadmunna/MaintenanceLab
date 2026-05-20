@@ -4,7 +4,7 @@ import java.awt.event.*;
 
 public class Actions {
 
-    public AbstractAction clearAction, undoAction, pencilAction, eraserAction, lineAction;
+    public AbstractAction clearAction, undoAction, pencilAction, eraserAction;
     
     private PaintWindow paintWindow;
     
@@ -14,42 +14,40 @@ public class Actions {
         
         clearAction = new AbstractAction() {
             public void actionPerformed(ActionEvent actionEvent) {
+                
                 paintWindow.clear();
+                
             }
         };
         clearAction.putValue(Action.NAME, "Clear the canvas");
         
         undoAction = new AbstractAction() {
             public void actionPerformed(ActionEvent actionEvent) {
+                
                 paintWindow.undo();
+                
             }
         };
         undoAction.putValue(Action.NAME, "Undo my last stroke");
-        undoAction.setEnabled(false);
         
         pencilAction = new AbstractAction() {
             public void actionPerformed(ActionEvent actionEvent) {
+                
                 paintWindow.setPaintObjectClass(PencilPaint.class);                
+                
             }
         };
         pencilAction.putValue(Action.NAME, "Pencil");
         
         eraserAction = new AbstractAction() {
             public void actionPerformed(ActionEvent actionEvent) {
+                
                 paintWindow.setPaintObjectClass(EraserPaint.class);
+                
             }
         };
-        eraserAction.putValue(Action.NAME, "Eraser");
-
-        // LINE fix: new action that switches the active tool to LinePaint
-        lineAction = new AbstractAction() {
-            public void actionPerformed(ActionEvent actionEvent) {
-                paintWindow.setPaintObjectClass(LinePaint.class);
-            }
-        };
-        lineAction.putValue(Action.NAME, "Line");
+        eraserAction.putValue(Action.NAME, "Eraser"); 
         
     }
         
 }
-

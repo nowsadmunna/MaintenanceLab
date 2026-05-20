@@ -11,8 +11,8 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
     private JPanel clearUndoPanel;
     private JRadioButton pencilButton, eraserButton, lineButton;
     private JPanel toolPanel;
-    private JPanel rPanel, gPanel, bPanel, thicknessPanel;
-    private JSlider rSlider, bSlider, gSlider, thicknessSlider;
+    private JPanel rPanel, gPanel, bPanel;
+    private JSlider rSlider, bSlider, gSlider;
     private JPanel colorPanel;
     private JPanel controlPanel;
 	private JScrollPane canvasPane;
@@ -22,20 +22,24 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
     
     private PaintObjectConstructor objectConstructor;    
     
-    // YELLOW fix: was gSlider.getValue() for both green AND blue — now correctly uses bSlider
     private ChangeListener colorChangeListener = new ChangeListener() {
+        
         public void stateChanged(ChangeEvent changeEvent) {
-	        objectConstructor.setColor(new Color(rSlider.getValue(), gSlider.getValue(), bSlider.getValue()));
-            currentColorComponent.repaint();
+            
+	        objectConstructor.setColor(new Color(rSlider.getValue(), gSlider.getValue(), gSlider.getValue()));
+            repaint();
+            
         }
     };
     
     private JComponent currentColorComponent = new JComponent() {
         public void paintComponent(Graphics g) {
+            
             Color oldColor = g.getColor();
             g.setColor(objectConstructor.getColor());
             g.fillRect(0, 0, getWidth(), getHeight());
             g.setColor(oldColor);                                            
+            
         }
     };
     
@@ -67,8 +71,7 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
         pencilButton.setSelected(true);
         eraserButton = new JRadioButton(actions.eraserAction);
         eraserButton.setOpaque(false);
-        // LINE fix: wire lineButton to lineAction so clicking it actually switches tool
-        lineButton = new JRadioButton(actions.lineAction);
+        lineButton = new JRadioButton("Line");
         lineButton.setOpaque(false);
         
         toolButtonGroup = new ButtonGroup();
@@ -106,23 +109,6 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
         bSlider.setOpaque(false);
         bSlider.addChangeListener(colorChangeListener);
         bPanel.add(bSlider);
-
-        // THICKNESS fix: add a slider so users can control stroke width  
-        thicknessPanel = new JPanel(new FlowLayout());
-        thicknessPanel.setOpaque(false);
-        thicknessPanel.add(new JLabel("Thickness"));
-        thicknessSlider = new JSlider(1, 30, 5);
-        thicknessSlider.setOpaque(false);
-        thicknessSlider.setMajorTickSpacing(10);
-        thicknessSlider.setMinorTickSpacing(1);
-        thicknessSlider.setPaintTicks(true);
-        thicknessSlider.setPaintLabels(true);
-        thicknessSlider.addChangeListener(new ChangeListener() {
-            public void stateChanged(ChangeEvent e) {
-                objectConstructor.setThickness(thicknessSlider.getValue());
-            }
-        });
-        thicknessPanel.add(thicknessSlider);
         
         colorPanel = new JPanel();
         colorPanel.setOpaque(false);
@@ -130,7 +116,6 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
         colorPanel.add(rPanel);
         colorPanel.add(gPanel);
         colorPanel.add(bPanel);
-        colorPanel.add(thicknessPanel);
         currentColorComponent.setPreferredSize(new Dimension(100, 50));
         colorPanel.add(currentColorComponent);
                 
@@ -176,34 +161,49 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
     }
     
     public void setPaintObjectClass(Class paintObjectClass) {
+        
         objectConstructor.setClass(paintObjectClass);
+                
     }
 
     public void undo() { 
+        
         canvas.undo(); 
         if(canvas.sizeOfHistory() == 0) actions.undoAction.setEnabled(false);
+    
     }
     
     public void clear() { 
+        
         canvas.clear(); 
+    
     }
     
     public void constructionBeginning(PaintObject temporaryObject) {
+        
         canvas.setTemporaryObject(temporaryObject);   
+        
     }
     
     public void constructionContinuing(PaintObject temporaryObject) {
+        
         canvas.setTemporaryObject(temporaryObject);   
+        
     }
     
     public void constructionComplete(PaintObject finalObject) {
+        
         canvas.setTemporaryObject(null);   
         canvas.addPaintObject(finalObject);
         actions.undoAction.setEnabled(true);
+        
     }
     
 	public void hoveringOverConstructionArea(PaintObject hoverObject) {
+		
 		canvas.setHoveringObject(hoverObject);
+		
 	}
+    
     
 }
